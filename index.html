@@ -1,0 +1,2252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>CozyCloset · Wardrobe Tracker</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --cream:#FBF5EC;
+    --cream-deep:#F3E9DA;
+    --card:#F6EFE3;
+    --card-soft:#EFE4D3;
+    --brown:#6B4E3D;
+    --brown-deep:#4A3526;
+    --brown-soft:#9C8471;
+    --peach:#F0A98B;
+    --peach-deep:#E38A67;
+    --pink:#F4BFCB;
+    --pink-deep:#E894A6;
+    --green:#BFCDA8;
+    --blue:#AFCBDD;
+    --orange:#E9A177;
+    --orange-deep:#D9764A;
+    --gray:#D6CEC2;
+    --radius-lg:22px;
+    --radius-md:16px;
+    --radius-sm:12px;
+    --shadow:0 6px 18px rgba(107,78,61,0.10);
+    --shadow-soft:0 2px 8px rgba(107,78,61,0.08);
+  }
+
+  *{box-sizing:border-box;}
+
+  html,body{
+    margin:0;
+    padding:0;
+    background:var(--cream);
+    color:var(--brown-deep);
+    font-family:'Quicksand',sans-serif;
+    -webkit-tap-highlight-color:transparent;
+    overscroll-behavior-y:none;
+  }
+
+  body{
+    max-width:560px;
+    margin:0 auto;
+    min-height:100vh;
+    position:relative;
+    padding-bottom:110px;
+  }
+
+  h1,h2,h3,.display{
+    font-family:'Fredoka',sans-serif;
+    color:var(--brown-deep);
+    margin:0;
+  }
+
+  button{
+    font-family:'Quicksand',sans-serif;
+    border:none;
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+
+  input{
+    font-family:'Quicksand',sans-serif;
+  }
+
+  ::selection{background:var(--peach);color:#fff;}
+
+  .hidden{display:none !important;}
+  input[type="file"]{display:none;}
+
+  /* ---------- Login ---------- */
+  .login-screen{
+    position:fixed;
+    inset:0;
+    max-width:560px;
+    margin:0 auto;
+    z-index:500;
+    background:
+      radial-gradient(circle at 20% 10%, rgba(244,191,203,.75), transparent 32%),
+      radial-gradient(circle at 80% 80%, rgba(240,169,139,.65), transparent 28%),
+      var(--cream);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+  }
+
+  .login-card{
+    width:100%;
+    background:rgba(246,239,227,.92);
+    border-radius:28px;
+    padding:28px 22px;
+    box-shadow:0 14px 38px rgba(107,78,61,.16);
+    text-align:center;
+  }
+
+  .login-emoji{
+    font-size:48px;
+    margin-bottom:8px;
+  }
+
+  .login-card h1{
+    font-size:34px;
+    margin-bottom:4px;
+  }
+
+  .login-card p{
+    color:var(--brown-soft);
+    font-weight:600;
+    line-height:1.5;
+    margin:8px 0 20px;
+    font-size:14.5px;
+  }
+
+  .login-input{
+    width:100%;
+    border:none;
+    outline:none;
+    background:#fffaf3;
+    color:var(--brown-deep);
+    border-radius:999px;
+    padding:15px 17px;
+    font-size:15px;
+    font-weight:600;
+    margin-bottom:10px;
+    box-shadow:var(--shadow-soft);
+  }
+
+  .login-btn{
+    width:100%;
+    border-radius:999px;
+    background:var(--peach-deep);
+    color:#fff;
+    padding:15px;
+    font-family:'Fredoka',sans-serif;
+    font-size:16px;
+    font-weight:600;
+    box-shadow:0 10px 24px rgba(227,138,103,.35);
+  }
+
+  .login-btn:active{transform:scale(.98);}
+
+  .login-note{
+    margin-top:14px;
+    font-size:12px;
+    color:var(--brown-soft);
+    font-weight:600;
+  }
+
+  /* ---------- Header ---------- */
+  .app-header{
+    padding:28px 20px 14px;
+    text-align:center;
+    position:relative;
+  }
+
+  .app-header .logo-row{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+  }
+
+  .app-header .logo-emoji{font-size:28px;}
+
+  .app-header h1{
+    font-size:28px;
+    font-weight:700;
+    letter-spacing:.2px;
+  }
+
+  .app-header .subtitle{
+    margin-top:4px;
+    font-size:14px;
+    color:var(--brown-soft);
+    font-weight:500;
+  }
+
+  .signout-btn{
+    position:absolute;
+    right:14px;
+    top:20px;
+    background:var(--card);
+    color:var(--brown-deep);
+    border-radius:999px;
+    padding:8px 12px;
+    font-size:12px;
+    font-weight:700;
+    box-shadow:var(--shadow-soft);
+  }
+
+  /* ---------- Summary cards ---------- */
+  .summary-row{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+    padding:4px 16px 14px;
+  }
+
+  .summary-card{
+    background:var(--card);
+    border-radius:var(--radius-md);
+    padding:12px 8px;
+    text-align:center;
+    box-shadow:var(--shadow-soft);
+  }
+
+  .summary-card .num{
+    font-family:'Fredoka',sans-serif;
+    font-size:20px;
+    font-weight:600;
+    color:var(--brown-deep);
+  }
+
+  .summary-card .lbl{
+    font-size:11px;
+    color:var(--brown-soft);
+    font-weight:600;
+    margin-top:2px;
+  }
+
+  .summary-card.tint-wardrobe{background:var(--green);}
+  .summary-card.tint-wearing{background:var(--pink);}
+  .summary-card.tint-wash{background:var(--blue);}
+  .summary-card.tint-missing{background:var(--orange);}
+
+  .summary-card.tint-wardrobe .num,
+  .summary-card.tint-wardrobe .lbl,
+  .summary-card.tint-wearing .num,
+  .summary-card.tint-wearing .lbl,
+  .summary-card.tint-wash .num,
+  .summary-card.tint-wash .lbl,
+  .summary-card.tint-missing .num,
+  .summary-card.tint-missing .lbl{
+    color:var(--brown-deep);
+  }
+
+  /* ---------- Search & filters ---------- */
+  .search-wrap{padding:0 16px 10px;}
+
+  .search-input{
+    width:100%;
+    padding:12px 16px;
+    border-radius:999px;
+    border:none;
+    background:var(--card);
+    font-size:14.5px;
+    color:var(--brown-deep);
+    font-weight:500;
+    outline:none;
+  }
+
+  .search-input::placeholder{color:var(--brown-soft);}
+
+  .filter-row{
+    display:flex;
+    gap:8px;
+    overflow-x:auto;
+    padding:2px 16px 14px;
+    scrollbar-width:none;
+  }
+
+  .filter-row::-webkit-scrollbar{display:none;}
+
+  .chip{
+    flex:0 0 auto;
+    padding:8px 16px;
+    border-radius:999px;
+    background:var(--card);
+    color:var(--brown);
+    font-size:13px;
+    font-weight:600;
+    transition:background .15s,color .15s,transform .1s;
+    white-space:nowrap;
+  }
+
+  .chip:active{transform:scale(.96);}
+
+  .chip.active{
+    background:var(--peach);
+    color:#fff;
+  }
+
+  /* ---------- Wear mode ---------- */
+  .mode-bar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 16px 10px;
+  }
+
+  .wear-toggle-btn{
+    background:var(--card);
+    color:var(--brown-deep);
+    font-weight:700;
+    font-size:13.5px;
+    padding:10px 16px;
+    border-radius:999px;
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+
+  .wear-toggle-btn.active{
+    background:var(--pink-deep);
+    color:#fff;
+  }
+
+  /* ---------- Grid ---------- */
+  .clothes-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    padding:0 16px 20px;
+  }
+
+  @media (max-width:340px){
+    .clothes-grid{grid-template-columns:1fr;}
+  }
+
+  .card{
+    background:var(--card);
+    border-radius:var(--radius-lg);
+    overflow:hidden;
+    box-shadow:var(--shadow-soft);
+    position:relative;
+    transition:transform .12s;
+  }
+
+  .card:active{transform:scale(.97);}
+
+  .card .thumb-wrap{
+    position:relative;
+    width:100%;
+    aspect-ratio:1/1;
+    background:var(--card-soft);
+    overflow:hidden;
+  }
+
+  .card .thumb-wrap img,
+  .card-thumb-img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+  }
+
+  .card .select-dot{
+    position:absolute;
+    top:8px;
+    right:8px;
+    width:26px;
+    height:26px;
+    border-radius:50%;
+    background:rgba(255,255,255,.85);
+    border:2px solid var(--peach-deep);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:14px;
+    color:var(--peach-deep);
+    font-weight:700;
+  }
+
+  .card .select-dot.checked{
+    background:var(--peach-deep);
+    color:#fff;
+  }
+
+  .card .menu-btn{
+    position:absolute;
+    top:8px;
+    right:8px;
+    width:28px;
+    height:28px;
+    border-radius:50%;
+    background:rgba(255,255,255,.85);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:16px;
+    color:var(--brown-deep);
+  }
+
+  .card-body{padding:10px 10px 12px;}
+
+  .card-name{
+    font-family:'Fredoka',sans-serif;
+    font-weight:600;
+    font-size:14.5px;
+    color:var(--brown-deep);
+    margin-bottom:6px;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+
+  .badge{
+    display:inline-block;
+    font-size:10.5px;
+    font-weight:700;
+    padding:3px 9px;
+    border-radius:999px;
+    color:var(--brown-deep);
+    margin-bottom:6px;
+  }
+
+  .badge.in_wardrobe{background:var(--green);}
+  .badge.wearing{background:var(--pink);}
+  .badge.in_wash{background:var(--blue);}
+  .badge.missing{background:var(--orange);color:#fff;}
+  .badge.archived{background:var(--gray);}
+
+  .card-meta{
+    font-size:11.5px;
+    color:var(--brown-soft);
+    font-weight:600;
+    line-height:1.5;
+  }
+
+  /* ---------- Empty state ---------- */
+  .empty-state{
+    text-align:center;
+    padding:60px 30px;
+    color:var(--brown-soft);
+  }
+
+  .empty-state .emoji{
+    font-size:40px;
+    margin-bottom:10px;
+  }
+
+  .empty-state p{
+    font-size:14.5px;
+    font-weight:600;
+    line-height:1.5;
+  }
+
+  /* ---------- FAB ---------- */
+  .fab{
+    position:fixed;
+    left:50%;
+    transform:translateX(-50%);
+    bottom:20px;
+    max-width:520px;
+    width:calc(100% - 32px);
+    background:var(--peach-deep);
+    color:#fff;
+    font-family:'Fredoka',sans-serif;
+    font-weight:600;
+    font-size:16px;
+    padding:16px;
+    border-radius:999px;
+    box-shadow:0 10px 24px rgba(227,138,103,.45);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    z-index:40;
+    transition:transform .15s;
+  }
+
+  .fab:active{transform:translateX(-50%) scale(.97);}
+
+  .wear-action-bar{
+    position:fixed;
+    left:50%;
+    transform:translateX(-50%);
+    bottom:20px;
+    max-width:520px;
+    width:calc(100% - 32px);
+    background:var(--brown-deep);
+    color:#fff;
+    border-radius:999px;
+    padding:8px 8px 8px 20px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    box-shadow:0 10px 24px rgba(74,53,38,.35);
+    z-index:41;
+  }
+
+  .wear-action-bar span{
+    font-weight:700;
+    font-size:14px;
+  }
+
+  .wear-action-bar button{
+    background:var(--pink-deep);
+    color:#fff;
+    font-weight:700;
+    font-size:14px;
+    padding:11px 18px;
+    border-radius:999px;
+  }
+
+  /* ---------- Overlay screens ---------- */
+  .overlay{
+    position:fixed;
+    inset:0;
+    background:var(--cream);
+    z-index:100;
+    display:flex;
+    flex-direction:column;
+    max-width:560px;
+    margin:0 auto;
+    animation:slideUp .22s ease;
+  }
+
+  @keyframes slideUp{
+    from{transform:translateY(24px);opacity:0;}
+    to{transform:translateY(0);opacity:1;}
+  }
+
+  .overlay-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:18px 16px 8px;
+  }
+
+  .overlay-header .close-btn{
+    background:var(--card);
+    width:36px;
+    height:36px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:18px;
+    color:var(--brown-deep);
+  }
+
+  .overlay-header h2{font-size:17px;}
+
+  .overlay-body{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    padding:10px 20px 20px;
+    overflow-y:auto;
+  }
+
+  .photo-progress{
+    display:flex;
+    justify-content:center;
+    gap:8px;
+    margin:8px 0 22px;
+  }
+
+  .photo-progress .dot{
+    width:10px;
+    height:10px;
+    border-radius:50%;
+    background:var(--card-soft);
+  }
+
+  .photo-progress .dot.done{background:var(--peach-deep);}
+  .photo-progress .dot.current{background:var(--peach);}
+
+  .photo-stage{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:22px;
+    text-align:center;
+  }
+
+  .photo-frame{
+    width:220px;
+    height:220px;
+    border-radius:var(--radius-lg);
+    background:var(--card);
+    border:2.5px dashed var(--peach);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+  }
+
+  .photo-frame img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+  }
+
+  .photo-frame .placeholder{
+    font-size:42px;
+    color:var(--peach-deep);
+  }
+
+  .photo-stage h3{font-size:18px;}
+
+  .photo-stage p.hint{
+    color:var(--brown-soft);
+    font-weight:600;
+    font-size:13.5px;
+    margin:0;
+  }
+
+  .big-btn{
+    width:100%;
+    padding:16px;
+    border-radius:999px;
+    background:var(--peach-deep);
+    color:#fff;
+    font-family:'Fredoka',sans-serif;
+    font-weight:600;
+    font-size:16px;
+  }
+
+  .big-btn:active{transform:scale(.98);}
+
+  .big-btn.secondary{
+    background:var(--card);
+    color:var(--brown-deep);
+  }
+
+  .btn-stack{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    width:100%;
+  }
+
+  .name-stage{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    gap:18px;
+  }
+
+  .name-stage .thumb-preview{
+    width:90px;
+    height:90px;
+    border-radius:var(--radius-md);
+    object-fit:cover;
+    align-self:center;
+    box-shadow:var(--shadow-soft);
+  }
+
+  .name-input{
+    width:100%;
+    padding:16px 18px;
+    border-radius:var(--radius-md);
+    border:2px solid var(--card-soft);
+    background:var(--card);
+    font-size:17px;
+    font-weight:600;
+    color:var(--brown-deep);
+    outline:none;
+    text-align:center;
+  }
+
+  .name-input:focus{border-color:var(--peach);}
+
+  /* ---------- Detail sheet ---------- */
+  .sheet-backdrop{
+    position:fixed;
+    inset:0;
+    background:rgba(74,53,38,.35);
+    z-index:90;
+  }
+
+  .sheet{
+    position:fixed;
+    left:50%;
+    transform:translateX(-50%);
+    bottom:0;
+    max-width:560px;
+    width:100%;
+    max-height:88vh;
+    background:var(--cream);
+    border-radius:26px 26px 0 0;
+    z-index:91;
+    display:flex;
+    flex-direction:column;
+    animation:sheetUp .22s ease;
+    overflow:hidden;
+  }
+
+  @keyframes sheetUp{
+    from{transform:translate(-50%,40px);opacity:0;}
+    to{transform:translate(-50%,0);opacity:1;}
+  }
+
+  .sheet-handle{
+    width:40px;
+    height:4px;
+    background:var(--card-soft);
+    border-radius:99px;
+    margin:10px auto 0;
+  }
+
+  .sheet-content{
+    overflow-y:auto;
+    padding:14px 20px 26px;
+  }
+
+  .photo-carousel{
+    display:flex;
+    gap:8px;
+    overflow-x:auto;
+    padding-bottom:6px;
+    margin-bottom:12px;
+    scrollbar-width:none;
+  }
+
+  .photo-carousel::-webkit-scrollbar{display:none;}
+
+  .photo-carousel img{
+    width:120px;
+    height:120px;
+    object-fit:cover;
+    flex:0 0 auto;
+    border-radius:var(--radius-md);
+  }
+
+  .sheet-title-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:6px;
+    gap:10px;
+  }
+
+  .sheet-title-row h2{
+    font-size:20px;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  .sheet-stats{
+    display:flex;
+    gap:10px;
+    margin:12px 0;
+  }
+
+  .stat-box{
+    flex:1;
+    background:var(--card);
+    border-radius:var(--radius-sm);
+    padding:10px;
+    text-align:center;
+  }
+
+  .stat-box .v{
+    font-family:'Fredoka',sans-serif;
+    font-weight:600;
+    font-size:16px;
+  }
+
+  .stat-box .l{
+    font-size:10.5px;
+    color:var(--brown-soft);
+    font-weight:700;
+    margin-top:2px;
+  }
+
+  .action-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin:14px 0 6px;
+  }
+
+  .action-btn{
+    padding:13px 10px;
+    border-radius:var(--radius-md);
+    background:var(--card);
+    color:var(--brown-deep);
+    font-weight:700;
+    font-size:13.5px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+  }
+
+  .action-btn.danger{
+    background:var(--orange);
+    color:#fff;
+  }
+
+  .action-btn.primary{
+    background:var(--peach-deep);
+    color:#fff;
+  }
+
+  .section-label{
+    font-size:12.5px;
+    font-weight:700;
+    color:var(--brown-soft);
+    text-transform:uppercase;
+    letter-spacing:.5px;
+    margin:18px 0 8px;
+  }
+
+  .timeline{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+
+  .timeline-item{
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+    background:var(--card);
+    border-radius:var(--radius-sm);
+    padding:10px 12px;
+  }
+
+  .timeline-item .t-dot{
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    background:var(--peach-deep);
+    margin-top:6px;
+    flex:0 0 auto;
+  }
+
+  .timeline-item .t-text{
+    font-size:13px;
+    font-weight:600;
+  }
+
+  .timeline-item .t-time{
+    font-size:11px;
+    color:var(--brown-soft);
+    font-weight:600;
+    margin-top:2px;
+  }
+
+  /* ---------- Toast / loading ---------- */
+  .toast{
+    position:fixed;
+    left:50%;
+    bottom:100px;
+    transform:translateX(-50%);
+    background:var(--brown-deep);
+    color:#fff;
+    padding:12px 20px;
+    border-radius:999px;
+    font-size:13.5px;
+    font-weight:600;
+    z-index:700;
+    box-shadow:0 8px 20px rgba(0,0,0,.2);
+    opacity:0;
+    transition:opacity .2s, transform .2s;
+    pointer-events:none;
+    max-width:80%;
+    text-align:center;
+  }
+
+  .toast.show{
+    opacity:1;
+    transform:translateX(-50%) translateY(-6px);
+  }
+
+  .toast.error{background:var(--orange-deep);}
+
+  .loading-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(251,245,236,.85);
+    z-index:650;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    gap:14px;
+  }
+
+  .spinner{
+    width:38px;
+    height:38px;
+    border:4px solid var(--card-soft);
+    border-top-color:var(--peach-deep);
+    border-radius:50%;
+    animation:spin .7s linear infinite;
+  }
+
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  .loading-overlay p{
+    font-weight:700;
+    color:var(--brown-deep);
+    font-size:14px;
+  }
+</style>
+
+<style id="cozycloset-final-ui">
+  :root{
+    --page:#fbf7f1;
+    --surface:#fffdf9;
+    --surface-2:#f6eee3;
+    --ink:#3f3028;
+    --muted:#816f62;
+    --line:rgba(74,53,38,.12);
+    --primary:#d97857;
+    --primary-hover:#c96647;
+    --focus:#2563eb;
+    --danger:#b94737;
+    --shadow-card:0 10px 30px rgba(74,53,38,.08);
+    --shadow-float:0 14px 36px rgba(74,53,38,.18);
+  }
+  html{scroll-behavior:smooth;background:var(--page)}
+  body{max-width:1120px;background:var(--page);padding-bottom:116px}
+  button,input{font:inherit}
+  button:focus-visible,input:focus-visible{outline:3px solid rgba(37,99,235,.35);outline-offset:3px}
+  button:disabled{opacity:.55;cursor:not-allowed}
+  .app-header{display:flex;align-items:center;justify-content:space-between;text-align:left;padding:24px 24px 12px}
+  .app-header .logo-row{justify-content:flex-start}
+  .app-header .subtitle{margin-left:37px;color:var(--muted)}
+  .signout-btn{position:static;order:2;border:1px solid var(--line);background:var(--surface);padding:10px 14px}
+  .summary-row{grid-template-columns:1.3fr repeat(5,1fr);gap:10px;padding:8px 24px 20px}
+  .summary-card{background:var(--surface);border:1px solid var(--line);box-shadow:none;padding:14px 10px}
+  .summary-card:first-child{background:var(--brown-deep)}
+  .summary-card:first-child .num,.summary-card:first-child .lbl{color:white}
+  .summary-card .num{font-size:23px}.summary-card .lbl{font-size:12px}
+  .summary-card.tint-wardrobe,.summary-card.tint-wearing,.summary-card.tint-wash,.summary-card.tint-missing{background:var(--surface)}
+  .summary-card.tint-wardrobe{border-top:4px solid #8ea66e}
+  .summary-card.tint-wearing{border-top:4px solid #db8197}
+  .summary-card.tint-wash{border-top:4px solid #6da9ca}
+  .summary-card.tint-missing{border-top:4px solid #db784b}
+  .search-wrap{padding:0 24px 10px}.search-field{position:relative}
+  .search-icon{position:absolute;left:16px;top:50%;transform:translateY(-52%);font-size:24px;color:var(--muted);pointer-events:none}
+  .search-input{background:var(--surface);border:1px solid var(--line);box-shadow:0 4px 14px rgba(74,53,38,.05);padding:14px 44px;font-size:16px}
+  .search-input:focus{border-color:var(--primary);box-shadow:0 0 0 4px rgba(217,120,87,.12)}
+  .search-clear{position:absolute;right:9px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;background:var(--surface-2);color:var(--ink)}
+  .filter-row{padding:2px 24px 18px;gap:8px}
+  .chip{border:1px solid var(--line);background:var(--surface);padding:9px 15px}
+  .chip:hover{background:var(--surface-2)}.chip.active{background:var(--brown-deep);border-color:var(--brown-deep);color:#fff}
+  .mode-bar{padding:0 24px 12px}.collection-title{font-family:'Fredoka',sans-serif;font-size:22px;font-weight:600}.collection-hint{font-size:12px;color:var(--muted);margin-top:2px}
+  .wear-toggle-btn{background:transparent;border:1px solid var(--line);padding:10px 14px}
+  .wear-toggle-btn:hover{background:var(--surface)}.wear-toggle-btn.active{background:var(--brown-deep);border-color:var(--brown-deep)}
+  .clothes-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;padding:0 24px 28px}
+  .card{background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-card);cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+  .card:hover{transform:translateY(-3px);box-shadow:0 15px 35px rgba(74,53,38,.13)}
+  .card:focus-within{outline:3px solid rgba(37,99,235,.28)}
+  .card .thumb-wrap{background:#eee5d8}.card-body{padding:12px 13px 14px}.card-name{font-size:16px;margin-bottom:8px}
+  .badge{margin-bottom:7px;border:1px solid rgba(74,53,38,.08)}
+  .card-meta{color:var(--muted)}.menu-btn{display:none!important}
+  .card .select-dot{width:32px;height:32px;box-shadow:0 3px 12px rgba(0,0,0,.14)}
+  .card:has(.select-dot.checked){border-color:var(--primary);box-shadow:0 0 0 3px rgba(217,120,87,.18),var(--shadow-card)}
+  .fab{max-width:none;width:auto;left:auto;right:max(24px,calc((100vw - 1120px)/2 + 24px));transform:none;padding:15px 22px;bottom:24px;box-shadow:var(--shadow-float)}
+  .fab:hover{background:var(--primary-hover);transform:translateY(-2px)}.fab:active{transform:translateY(0) scale(.98)}
+  .wear-action-bar{max-width:620px;border:1px solid rgba(255,255,255,.14);padding:10px 10px 10px 20px}
+  .wear-action-bar>span{display:flex;flex-direction:column}.wear-action-bar small{font-size:11px;opacity:.72;margin-top:2px}.wear-action-bar button{min-height:44px}
+  .overlay{max-width:680px;left:50%;right:auto;transform:translateX(-50%);border-left:1px solid var(--line);border-right:1px solid var(--line);box-shadow:0 0 60px rgba(74,53,38,.14)}
+  @keyframes slideUp{from{transform:translate(-50%,24px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+  .overlay-header{padding:20px 22px 10px;border-bottom:1px solid var(--line)}.overlay-header h2{font-size:20px}
+  .overlay-body{padding:14px 28px 28px}.photo-progress .dot{width:34px;height:6px;border-radius:99px}
+  .photo-stage{max-width:440px;width:100%;margin:0 auto}.photo-frame{width:min(100%,340px);height:auto;aspect-ratio:1;border-width:2px;background:var(--surface)}
+  .photo-stage h3{font-size:21px}.photo-stage p.hint{max-width:360px;line-height:1.55}
+  .big-btn{min-height:52px;background:var(--primary)}.big-btn:hover{background:var(--primary-hover)}.big-btn.secondary:hover{background:var(--card-soft)}
+  .name-stage{max-width:440px;width:100%;margin:0 auto}.name-stage .thumb-preview{width:150px;height:150px}.review-kicker{text-align:center;text-transform:uppercase;letter-spacing:.12em;font-size:11px;color:var(--primary);font-weight:800}.name-help{text-align:center;color:var(--muted);font-size:13px;margin:-8px 0 2px}
+  .sheet{max-width:680px;box-shadow:0 -20px 60px rgba(74,53,38,.2)}.sheet-content{padding:16px 26px 32px}
+  .photo-carousel{scroll-snap-type:x mandatory}.photo-carousel img{width:180px;height:180px;scroll-snap-align:start}
+  .action-grid{gap:10px}.action-btn{min-height:48px;border:1px solid var(--line)}.action-btn:hover{filter:brightness(.97)}.action-btn.danger{background:#fff1ef;color:var(--danger);border-color:rgba(185,71,55,.22)}
+  .empty-state{grid-column:1/-1!important;background:var(--surface);border:1px dashed var(--line);border-radius:22px;margin-top:4px;padding:58px 24px}
+  .toast{bottom:92px;max-width:min(90%,520px)}
+  .loading-overlay{backdrop-filter:blur(4px)}
+  @media(max-width:900px){body{max-width:760px}.clothes-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.summary-row{grid-template-columns:repeat(3,1fr)}.fab{right:20px}}
+  @media(max-width:640px){
+    body{max-width:560px}.app-header{padding:20px 16px 10px}.app-header .subtitle{margin-left:36px;max-width:250px}.signout-btn{font-size:0;width:40px;height:40px;padding:0}.signout-btn:after{content:'↪';font-size:20px}
+    .summary-row{display:flex;overflow-x:auto;padding:6px 16px 16px;scrollbar-width:none}.summary-row::-webkit-scrollbar{display:none}.summary-card{min-width:104px}.summary-card:first-child{min-width:112px}
+    .search-wrap{padding:0 16px 10px}.filter-row{padding:2px 16px 16px}.mode-bar{padding:0 16px 12px}.collection-title{font-size:20px}
+    .clothes-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0 16px 24px}.card-name{font-size:15px}
+    .fab{left:50%;right:auto;transform:translateX(-50%);width:calc(100% - 32px);justify-content:center;bottom:18px}.fab:hover{transform:translateX(-50%) translateY(-2px)}.fab:active{transform:translateX(-50%) scale(.98)}
+    .overlay{left:0;right:0;transform:none;max-width:none;border:0}.overlay-body{padding:12px 20px 24px}@keyframes slideUp{from{transform:translateY(24px);opacity:0}to{transform:translateY(0);opacity:1}}
+    .photo-carousel img{width:140px;height:140px}.sheet-content{padding:14px 20px 28px}
+  }
+  @media(max-width:360px){.clothes-grid{grid-template-columns:1fr}.app-header .subtitle{display:none}.action-grid{grid-template-columns:1fr}}
+  @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+
+</head>
+
+<body>
+
+  <!-- ===================== LOGIN SCREEN ===================== -->
+  <section class="login-screen hidden" id="loginScreen">
+    <div class="login-card">
+      <div class="login-emoji">🧸</div>
+      <h1>CozyCloset</h1>
+      <p>Sign in once and your cozy wardrobe will stay saved on this device.</p>
+
+      <input
+        id="loginEmail"
+        class="login-input"
+        type="email"
+        placeholder="your@email.com"
+        autocomplete="email"
+      />
+
+      <button id="loginBtn" class="login-btn">Send Magic Link</button>
+
+      <div class="login-note">
+        You will receive a login link by email. Supabase will keep your session so you do not need to log in every time.
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== HEADER ===================== -->
+  <header class="app-header">
+    <button class="signout-btn hidden" id="signOutBtn" aria-label="Sign out of CozyCloset">Sign out</button>
+
+    <div class="logo-row">
+      <span class="logo-emoji">🧸</span>
+      <h1>CozyCloset</h1>
+    </div>
+
+    <div class="subtitle">Everything you own, right where you expect it.</div>
+  </header>
+
+  <!-- ===================== SUMMARY ===================== -->
+  <section class="summary-row" id="summaryRow">
+    <div class="summary-card">
+      <div class="num" id="sumTotal">0</div>
+      <div class="lbl">Total</div>
+    </div>
+
+    <div class="summary-card tint-wardrobe">
+      <div class="num" id="sumWardrobe">0</div>
+      <div class="lbl">Available</div>
+    </div>
+
+    <div class="summary-card tint-wearing">
+      <div class="num" id="sumWearing">0</div>
+      <div class="lbl">Wearing</div>
+    </div>
+
+    <div class="summary-card tint-wash">
+      <div class="num" id="sumWash">0</div>
+      <div class="lbl">In Wash</div>
+    </div>
+
+    <div class="summary-card tint-missing">
+      <div class="num" id="sumMissing">0</div>
+      <div class="lbl">Missing</div>
+    </div>
+
+    <div class="summary-card">
+      <div class="num" id="sumArchived">0</div>
+      <div class="lbl">Archived</div>
+    </div>
+  </section>
+
+  <!-- ===================== SEARCH ===================== -->
+  <div class="search-wrap">
+    <div class="search-field"><span class="search-icon" aria-hidden="true">⌕</span><input class="search-input" id="searchInput" type="search" placeholder="Search by clothing name" aria-label="Search clothes by name" /><button class="search-clear hidden" id="searchClearBtn" type="button" aria-label="Clear search">✕</button></div>
+  </div>
+
+  <!-- ===================== FILTER CHIPS ===================== -->
+  <div class="filter-row" id="filterRow">
+    <button type="button" class="chip active" data-filter="all" aria-pressed="true">All</button>
+    <button type="button" class="chip" data-filter="in_wardrobe" aria-pressed="false">Available</button>
+    <button type="button" class="chip" data-filter="wearing" aria-pressed="false">Wearing</button>
+    <button type="button" class="chip" data-filter="in_wash" aria-pressed="false">In wash</button>
+    <button type="button" class="chip" data-filter="missing" aria-pressed="false">Missing</button>
+    <button type="button" class="chip" data-filter="archived" aria-pressed="false">Archived</button>
+  </div>
+
+  <!-- ===================== WEAR MODE ===================== -->
+  <div class="mode-bar">
+    <div><div class="collection-title">My clothes</div><div class="collection-hint" id="collectionHint">Tap an item to view details</div></div><button class="wear-toggle-btn" id="wearToggleBtn" aria-pressed="false">Select to wear</button>
+    <span></span>
+  </div>
+
+  <!-- ===================== GRID ===================== -->
+  <main id="gridWrap">
+    <div class="clothes-grid" id="clothesGrid"></div>
+  </main>
+
+  <!-- ===================== FAB ===================== -->
+  <button class="fab" id="fabAdd"><span aria-hidden="true">＋</span> Add clothing item</button>
+
+  <!-- ===================== WEAR ACTION BAR ===================== -->
+  <div class="wear-action-bar hidden" id="wearActionBar">
+    <span><strong id="wearSelCount">0 selected</strong><small>Tap items to select them</small></span>
+    <button id="markWearingBtn">Mark as wearing</button>
+  </div>
+
+  <!-- ===================== ADD FLOW OVERLAY ===================== -->
+  <div class="overlay hidden" id="addOverlay">
+    <div class="overlay-header">
+      <button class="close-btn" id="addCloseBtn" aria-label="Close add clothing item">✕</button>
+      <h2>Add clothing item</h2>
+      <div style="width:36px;"></div>
+    </div>
+
+    <div class="overlay-body">
+      <div class="photo-progress" id="photoProgress">
+        <div class="dot" data-i="0"></div>
+        <div class="dot" data-i="1"></div>
+        <div class="dot" data-i="2"></div>
+      </div>
+
+      <div class="photo-stage" id="photoStage">
+        <div class="photo-frame" id="photoFrame">
+          <span class="placeholder">📷</span>
+        </div>
+
+        <h3 id="photoStepTitle">Photo 1 of 3</h3>
+        <p class="hint" id="photoHint">Add three clear views so this item is easy to recognize later.</p>
+
+        <div class="btn-stack">
+          <button class="big-btn" id="takePhotoBtn">Add photo</button>
+          <button class="big-btn secondary hidden" id="retakePhotoBtn">Replace this photo</button>
+        </div>
+      </div>
+
+      <div class="name-stage hidden" id="nameStage">
+        <img class="thumb-preview" id="namePreviewImg" alt="Clothing preview" />
+        <div class="review-kicker">Final step</div><h3 style="text-align:center;">Give this item a name</h3><p class="name-help">Use a name you will recognize when searching later.</p>
+        <input class="name-input" id="clothesNameInput" type="text" placeholder="e.g. Blue Hoodie" maxlength="60" />
+        <button class="big-btn" id="saveClothesBtn">Save item</button>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="fileInput" accept="image/*" capture="environment" />
+
+  <!-- ===================== DETAIL SHEET ===================== -->
+  <div class="sheet-backdrop hidden" id="sheetBackdrop"></div>
+
+  <div class="sheet hidden" id="detailSheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-content" id="sheetContent"></div>
+  </div>
+
+  <!-- ===================== TOAST / LOADING ===================== -->
+  <div class="toast" id="toast"></div>
+
+  <div class="loading-overlay hidden" id="loadingOverlay">
+    <div class="spinner"></div>
+    <p id="loadingText">Working on it…</p>
+  </div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+(function(){
+  "use strict";
+
+  // ============================================================
+  // SUPABASE CONFIG
+  // ============================================================
+  const SUPABASE_URL = "https://icgfmbtwtbqfsservwfu.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_fWeHr3ghz8vm_W3NwjFjmw_ABauflvX";
+  const BUCKET = "clothes-images";
+
+  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth:{
+      persistSession:true,
+      autoRefreshToken:true,
+      detectSessionInUrl:true,
+      storage:window.localStorage
+    }
+  });
+
+  // ============================================================
+  // STATE
+  // ============================================================
+  let currentUser = null;
+  let allClothes = [];
+  let currentFilter = "all";
+  let searchTerm = "";
+  let wearMode = false;
+  let selectedIds = new Set();
+
+  let photoStep = 0;
+  let capturedFiles = [null, null, null];
+  let capturedPreviews = [null, null, null];
+
+  const STATUS_LABEL = {
+    in_wardrobe:"Available",
+    wearing:"Wearing",
+    in_wash:"In wash",
+    missing:"Missing",
+    archived:"Archived"
+  };
+
+  // ============================================================
+  // DOM
+  // ============================================================
+  const $ = (sel) => document.querySelector(sel);
+  const $all = (sel) => Array.from(document.querySelectorAll(sel));
+
+  const loginScreen = $("#loginScreen");
+  const loginEmail = $("#loginEmail");
+  const loginBtn = $("#loginBtn");
+  const signOutBtn = $("#signOutBtn");
+
+  const grid = $("#clothesGrid");
+  const toastEl = $("#toast");
+  const loadingOverlay = $("#loadingOverlay");
+  const loadingText = $("#loadingText");
+
+  const addOverlay = $("#addOverlay");
+  const photoStage = $("#photoStage");
+  const nameStage = $("#nameStage");
+  const photoFrame = $("#photoFrame");
+  const photoStepTitle = $("#photoStepTitle");
+  const takePhotoBtn = $("#takePhotoBtn");
+  const retakePhotoBtn = $("#retakePhotoBtn");
+  const fileInput = $("#fileInput");
+  const clothesNameInput = $("#clothesNameInput");
+
+  const sheetBackdrop = $("#sheetBackdrop");
+  const detailSheet = $("#detailSheet");
+  const sheetContent = $("#sheetContent");
+
+  // ============================================================
+  // COOKIE MARKER
+  // ============================================================
+  function setLoginCookie(){
+    const maxAge = 60 * 60 * 24 * 30;
+    document.cookie = `cozycloset_logged_in=true; path=/; max-age=${maxAge}; SameSite=Lax`;
+  }
+
+  function clearLoginCookie(){
+    document.cookie = "cozycloset_logged_in=; path=/; max-age=0; SameSite=Lax";
+  }
+
+  // ============================================================
+  // UI HELPERS
+  // ============================================================
+  let toastTimer = null;
+
+  function showToast(msg, isError){
+    clearTimeout(toastTimer);
+    toastEl.textContent = msg;
+    toastEl.className = "toast show" + (isError ? " error" : "");
+    toastTimer = setTimeout(() => {
+      toastEl.classList.remove("show");
+    }, 2600);
+  }
+
+  function showLoading(msg){
+    loadingText.textContent = msg || "Working on it…";
+    loadingOverlay.classList.remove("hidden");
+  }
+
+  function hideLoading(){
+    loadingOverlay.classList.add("hidden");
+  }
+
+  function showLogin(){
+    loginScreen.classList.remove("hidden");
+    signOutBtn.classList.add("hidden");
+    setTimeout(() => loginEmail.focus(), 80);
+  }
+
+  function showApp(){
+    loginScreen.classList.add("hidden");
+    signOutBtn.classList.remove("hidden");
+  }
+
+  // ============================================================
+  // DATES
+  // ============================================================
+  function daysBetween(fromDate, toDate){
+    const ms = toDate - fromDate;
+    return Math.floor(ms / (1000 * 60 * 60 * 24));
+  }
+
+  function relativeDay(dateStr){
+    if(!dateStr) return null;
+
+    const d = new Date(dateStr);
+    const now = new Date();
+
+    const d0 = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const n0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+    const diff = Math.round((n0 - d0) / (1000 * 60 * 60 * 24));
+
+    if(diff === 0) return "today";
+    if(diff === 1) return "yesterday";
+    if(diff > 1) return diff + " days ago";
+
+    return d.toLocaleDateString();
+  }
+
+  function washDaysLeft(nextStatusAt){
+    if(!nextStatusAt) return null;
+
+    const now = new Date();
+    const target = new Date(nextStatusAt);
+    const left = Math.ceil((target - now) / (1000 * 60 * 60 * 24));
+
+    return Math.max(left, 0);
+  }
+
+  function missingDays(missingSince){
+    if(!missingSince) return 0;
+    return Math.max(daysBetween(new Date(missingSince), new Date()), 0);
+  }
+
+  function fmtDateTime(dateStr){
+    if(!dateStr) return "";
+
+    const d = new Date(dateStr);
+
+    return d.toLocaleString(undefined, {
+      month:"short",
+      day:"numeric",
+      hour:"numeric",
+      minute:"2-digit"
+    });
+  }
+
+  // ============================================================
+  // AUTH
+  // ============================================================
+  async function sendMagicLink(){
+    const email = loginEmail.value.trim();
+
+    if(!email){
+      showToast("Enter your email first 💌", true);
+      loginEmail.focus();
+      return;
+    }
+
+    loginBtn.disabled = true;
+    loginBtn.textContent = "Sending...";
+
+    try{
+      const { error } = await supabase.auth.signInWithOtp({
+        email,
+        options:{
+          emailRedirectTo: window.location.href
+        }
+      });
+
+      if(error) throw error;
+
+      showToast("Magic link sent. Check your email 💌");
+    }catch(err){
+      console.error(err);
+      showToast(err.message || "Could not send login link.", true);
+    }finally{
+      loginBtn.disabled = false;
+      loginBtn.textContent = "Send Magic Link";
+    }
+  }
+
+  async function signOut(){
+    showLoading("Signing out…");
+
+    try{
+      await supabase.auth.signOut();
+      clearLoginCookie();
+      currentUser = null;
+      allClothes = [];
+      selectedIds.clear();
+      renderSummary();
+      renderGrid();
+      showLogin();
+    }catch(err){
+      console.error(err);
+      showToast("Could not sign out.", true);
+    }finally{
+      hideLoading();
+    }
+  }
+
+  async function initAuth(){
+    const { data, error } = await supabase.auth.getSession();
+
+    if(error){
+      console.error(error);
+      showLogin();
+      return false;
+    }
+
+    if(data.session && data.session.user){
+      currentUser = data.session.user;
+      setLoginCookie();
+      showApp();
+      return true;
+    }
+
+    showLogin();
+    return false;
+  }
+
+  supabase.auth.onAuthStateChange(async (event, session) => {
+    if(session && session.user){
+      currentUser = session.user;
+      setLoginCookie();
+      showApp();
+      await refreshAll();
+    }else{
+      currentUser = null;
+      clearLoginCookie();
+      showLogin();
+    }
+  });
+
+  loginBtn.addEventListener("click", sendMagicLink);
+
+  loginEmail.addEventListener("keydown", (e) => {
+    if(e.key === "Enter"){
+      e.preventDefault();
+      sendMagicLink();
+    }
+  });
+
+  signOutBtn.addEventListener("click", signOut);
+
+  // ============================================================
+  // DATA LOADING
+  // ============================================================
+  async function advanceDueStatuses(){
+    if(!currentUser) return;
+
+    try{
+      const { error } = await supabase.rpc("advance_due_statuses");
+      if(error) throw error;
+    }catch(err){
+      console.error("advance_due_statuses failed:", err);
+    }
+  }
+
+  async function loadClothes(){
+    if(!currentUser) return;
+
+    try{
+      const { data, error } = await supabase
+        .from("clothes")
+        .select("*, clothes_images(*)")
+        .eq("user_id", currentUser.id)
+        .order("created_at", { ascending:false });
+
+      if(error) throw error;
+
+      allClothes = data || [];
+    }catch(err){
+      console.error("loadClothes failed:", err);
+      showToast("Couldn't load your closet. Try again.", true);
+      allClothes = [];
+    }
+
+    renderSummary();
+    renderGrid();
+  }
+
+  async function refreshAll(){
+    if(!currentUser) return;
+
+    await advanceDueStatuses();
+    await loadClothes();
+  }
+
+  // ============================================================
+  // RENDER SUMMARY
+  // ============================================================
+  function renderSummary(){
+    const counts = {
+      total:allClothes.length,
+      in_wardrobe:0,
+      wearing:0,
+      in_wash:0,
+      missing:0,
+      archived:0
+    };
+
+    allClothes.forEach(c => {
+      if(counts[c.current_status] !== undefined){
+        counts[c.current_status]++;
+      }
+    });
+
+    $("#sumTotal").textContent = counts.total;
+    $("#sumWardrobe").textContent = counts.in_wardrobe;
+    $("#sumWearing").textContent = counts.wearing;
+    $("#sumWash").textContent = counts.in_wash;
+    $("#sumMissing").textContent = counts.missing;
+    $("#sumArchived").textContent = counts.archived;
+  }
+
+  // ============================================================
+  // IMAGE HELPERS
+  // ============================================================
+  function getImageSrc(imageRow){
+    if(!imageRow) return "";
+
+    if(imageRow.public_url){
+      return imageRow.public_url;
+    }
+
+    if(imageRow.storage_path){
+      const { data } = supabase.storage.from(BUCKET).getPublicUrl(imageRow.storage_path);
+      return data && data.publicUrl ? data.publicUrl : "";
+    }
+
+    return "";
+  }
+
+  function thumbUrl(item){
+    const imgs = item.clothes_images || [];
+    const sorted = imgs.slice().sort((a,b) => (a.sort_order || 0) - (b.sort_order || 0));
+    const thumb = sorted.find(i => i.is_thumbnail) || sorted[0];
+
+    return getImageSrc(thumb);
+  }
+
+  // ============================================================
+  // RENDER GRID
+  // ============================================================
+  function metaLines(item){
+    const lines = [];
+
+    lines.push(item.wear_count > 0 ? `Worn ${item.wear_count}x` : "Never worn");
+
+    if(item.last_worn_at){
+      lines.push(`Last worn ${relativeDay(item.last_worn_at)}`);
+    }
+
+    if(item.current_status === "in_wash"){
+      const left = washDaysLeft(item.next_status_at);
+      lines.push(left === 0 ? "Back today" : `Back in closet in ${left} day${left === 1 ? "" : "s"}`);
+    }
+
+    if(item.current_status === "missing"){
+      const days = missingDays(item.missing_since);
+      lines.push(`Missing for ${days} day${days === 1 ? "" : "s"}`);
+    }
+
+    return lines;
+  }
+
+  function filteredClothes(){
+    return allClothes.filter(c => {
+      if(currentFilter !== "all" && c.current_status !== currentFilter) return false;
+      if(searchTerm && !c.name.toLowerCase().includes(searchTerm.toLowerCase())) return false;
+      return true;
+    });
+  }
+
+  function renderGrid(){
+    const items = filteredClothes();
+    grid.innerHTML = "";
+
+    if(!currentUser){
+      grid.innerHTML = emptyStateHTML("🧸", "Please sign in to open your cozy closet.");
+      return;
+    }
+
+    if(allClothes.length === 0){
+      grid.innerHTML = emptyStateHTML("🧺", "Your closet is still empty. Add your first cozy piece.");
+      return;
+    }
+
+    if(items.length === 0){
+      if(currentFilter === "missing"){
+        grid.innerHTML = emptyStateHTML("🎉", "Nothing missing. Nice!");
+      }else{
+        grid.innerHTML = emptyStateHTML("🔎", "No clothes found.");
+      }
+      return;
+    }
+
+    items.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.dataset.id = item.id;
+
+      const url = thumbUrl(item);
+      const isSelected = selectedIds.has(item.id);
+      const lines = metaLines(item);
+
+      card.innerHTML = `
+        <div class="thumb-wrap">
+          ${
+            url
+              ? `<img class="card-thumb-img" src="${escapeHtml(url)}" alt="${escapeHtml(item.name)}" loading="lazy" />`
+              : `<div class="placeholder" style="display:flex;align-items:center;justify-content:center;height:100%;font-size:34px;">🧦</div>`
+          }
+
+          ${
+            wearMode
+              ? `<div class="select-dot ${isSelected ? "checked" : ""}">${isSelected ? "✓" : ""}</div>`
+              : `<div class="menu-btn">⋮</div>`
+          }
+        </div>
+
+        <div class="card-body">
+          <div class="card-name">${escapeHtml(item.name)}</div>
+          <div class="badge ${item.current_status}">${STATUS_LABEL[item.current_status] || "Unknown"}</div>
+          <div class="card-meta">${lines.map(l => `<div>${escapeHtml(l)}</div>`).join("")}</div>
+        </div>
+      `;
+
+      card.addEventListener("click", () => {
+        if(wearMode){
+          toggleSelect(item.id);
+        }else{
+          openDetail(item.id);
+        }
+      });
+
+      grid.appendChild(card);
+    });
+  }
+
+  function emptyStateHTML(emoji, text){
+    return `
+      <div class="empty-state" style="grid-column:1/-1;">
+        <div class="emoji">${emoji}</div>
+        <p>${escapeHtml(text)}</p>
+      </div>
+    `;
+  }
+
+  function escapeHtml(str){
+    const div = document.createElement("div");
+    div.textContent = str || "";
+    return div.innerHTML;
+  }
+
+  // ============================================================
+  // FILTERS & SEARCH
+  // ============================================================
+  $("#filterRow").addEventListener("click", (e) => {
+    const chip = e.target.closest(".chip");
+    if(!chip) return;
+
+    $all(".chip").forEach(c => c.classList.remove("active"));
+    chip.classList.add("active");
+
+    currentFilter = chip.dataset.filter;
+    renderGrid();
+  });
+
+  let searchDebounce = null;
+
+  $("#searchInput").addEventListener("input", (e) => {
+    clearTimeout(searchDebounce);
+
+    searchDebounce = setTimeout(() => {
+      searchTerm = e.target.value.trim();
+      renderGrid();
+    }, 150);
+  });
+
+  // ============================================================
+  // WEAR TODAY MODE
+  // ============================================================
+  function toggleSelect(id){
+    if(selectedIds.has(id)){
+      selectedIds.delete(id);
+    }else{
+      selectedIds.add(id);
+    }
+
+    updateWearBar();
+    renderGrid();
+  }
+
+  function updateWearBar(){
+    const bar = $("#wearActionBar");
+
+    if(wearMode && selectedIds.size > 0){
+      bar.classList.remove("hidden");
+      $("#fabAdd").classList.add("hidden");
+      $("#wearSelCount").textContent = `${selectedIds.size} selected`;
+    }else{
+      bar.classList.add("hidden");
+
+      if(!wearMode){
+        $("#fabAdd").classList.remove("hidden");
+      }
+    }
+  }
+
+  $("#wearToggleBtn").addEventListener("click", () => {
+    if(!currentUser){
+      showLogin();
+      return;
+    }
+
+    wearMode = !wearMode;
+    selectedIds.clear();
+
+    $("#wearToggleBtn").classList.toggle("active", wearMode);
+    $("#fabAdd").classList.toggle("hidden", wearMode);
+
+    updateWearBar();
+    renderGrid();
+  });
+
+  $("#markWearingBtn").addEventListener("click", async () => {
+    if(selectedIds.size === 0) return;
+
+    const ids = Array.from(selectedIds);
+
+    showLoading("Marking as wearing…");
+
+    try{
+      const { error } = await supabase.rpc("mark_clothes_wearing", {
+        p_clothes_ids: ids
+      });
+
+      if(error) throw error;
+
+      showToast("Marked as wearing 👕");
+
+      wearMode = false;
+      selectedIds.clear();
+
+      $("#wearToggleBtn").classList.remove("active");
+      $("#fabAdd").classList.remove("hidden");
+
+      updateWearBar();
+      await loadClothes();
+    }catch(err){
+      console.error(err);
+      showToast(err.message || "Couldn't update. Try again.", true);
+    }finally{
+      hideLoading();
+    }
+  });
+
+  // ============================================================
+  // ADD CLOTHES FLOW
+  // ============================================================
+  function resetAddFlow(){
+    photoStep = 0;
+    capturedFiles = [null, null, null];
+
+    capturedPreviews.forEach(u => {
+      if(u) URL.revokeObjectURL(u);
+    });
+
+    capturedPreviews = [null, null, null];
+
+    photoStage.classList.remove("hidden");
+    nameStage.classList.add("hidden");
+    photoFrame.innerHTML = `<span class="placeholder">📷</span>`;
+    retakePhotoBtn.classList.add("hidden");
+
+    updatePhotoStepUI();
+  }
+
+  function updatePhotoStepUI(){
+    photoStepTitle.textContent = `Photo ${photoStep + 1} of 3`;
+
+    $all("#photoProgress .dot").forEach((dot, i) => {
+      dot.classList.remove("done", "current");
+
+      if(i < photoStep){
+        dot.classList.add("done");
+      }else if(i === photoStep){
+        dot.classList.add("current");
+      }
+    });
+  }
+
+  $("#fabAdd").addEventListener("click", () => {
+    if(!currentUser){
+      showLogin();
+      return;
+    }
+
+    resetAddFlow();
+    addOverlay.classList.remove("hidden");
+  });
+
+  $("#addCloseBtn").addEventListener("click", () => {
+    addOverlay.classList.add("hidden");
+  });
+
+  takePhotoBtn.addEventListener("click", () => {
+    fileInput.value = "";
+    fileInput.click();
+  });
+
+  fileInput.addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if(!file) return;
+
+    const url = URL.createObjectURL(file);
+
+    capturedFiles[photoStep] = file;
+    capturedPreviews[photoStep] = url;
+
+    photoFrame.innerHTML = `<img src="${escapeHtml(url)}" alt="Selected clothing preview" />`;
+    retakePhotoBtn.classList.remove("hidden");
+
+    setTimeout(() => {
+      if(photoStep < 2){
+        photoStep++;
+        photoFrame.innerHTML = `<span class="placeholder">📷</span>`;
+        retakePhotoBtn.classList.add("hidden");
+        updatePhotoStepUI();
+      }else{
+        goToNameStage();
+      }
+    }, 350);
+  });
+
+  retakePhotoBtn.addEventListener("click", () => {
+    fileInput.value = "";
+    fileInput.click();
+  });
+
+  function goToNameStage(){
+    photoStage.classList.add("hidden");
+    nameStage.classList.remove("hidden");
+
+    const namePreviewImg = $("#namePreviewImg");
+    if(namePreviewImg){
+      namePreviewImg.src = capturedPreviews[0] || "";
+    }
+    clothesNameInput.value = "";
+
+    setTimeout(() => {
+      clothesNameInput.focus();
+    }, 80);
+  }
+
+  clothesNameInput.addEventListener("keydown", (e) => {
+    if(e.key === "Enter"){
+      e.preventDefault();
+      saveNewClothes();
+    }
+  });
+
+  $("#saveClothesBtn").addEventListener("click", saveNewClothes);
+
+  async function saveNewClothes(){
+    const name = clothesNameInput.value.trim();
+
+    if(!name){
+      showToast("Give it a cute name first 💕", true);
+      clothesNameInput.focus();
+      return;
+    }
+
+    if(capturedFiles.some(f => !f)){
+      showToast("Please add all 3 photos.", true);
+      return;
+    }
+
+    showLoading("Saving your new piece…");
+
+    try{
+      const { data: clothesRow, error: insertErr } = await supabase
+        .from("clothes")
+        .insert({
+          user_id: currentUser.id,
+          name,
+          current_status:"in_wardrobe"
+        })
+        .select()
+        .single();
+
+      if(insertErr) throw insertErr;
+
+      const clothesId = clothesRow.id;
+
+      for(let i = 0; i < 3; i++){
+        const file = capturedFiles[i];
+        const ts = Date.now();
+        const ext = file.type.includes("png") ? "png" : file.type.includes("webp") ? "webp" : "jpg";
+        const path = `${currentUser.id}/${clothesId}/${i}_${ts}.${ext}`;
+
+        const { error: uploadErr } = await supabase.storage
+          .from(BUCKET)
+          .upload(path, file, {
+            contentType:file.type || "image/jpeg",
+            upsert:false
+          });
+
+        if(uploadErr) throw uploadErr;
+
+        const { data: pub } = supabase.storage.from(BUCKET).getPublicUrl(path);
+        const publicUrl = pub ? pub.publicUrl : null;
+
+        const { error: imgErr } = await supabase.from("clothes_images").insert({
+          clothes_id:clothesId,
+          user_id:currentUser.id,
+          storage_path:path,
+          public_url:publicUrl,
+          sort_order:i,
+          is_thumbnail:i === 0
+        });
+
+        if(imgErr) throw imgErr;
+      }
+
+      showToast("Added to your closet 🧸");
+      addOverlay.classList.add("hidden");
+
+      await loadClothes();
+    }catch(err){
+      console.error(err);
+      showToast(err.message || "Couldn't save this item. Try again.", true);
+    }finally{
+      hideLoading();
+    }
+  }
+
+  // ============================================================
+  // DETAIL SHEET
+  // ============================================================
+  function closeSheet(){
+    sheetBackdrop.classList.add("hidden");
+    detailSheet.classList.add("hidden");
+  }
+
+  sheetBackdrop.addEventListener("click", closeSheet);
+
+  async function openDetail(id){
+    const item = allClothes.find(c => c.id === id);
+    if(!item) return;
+
+    sheetContent.innerHTML = `<p style="text-align:center;color:var(--brown-soft);font-weight:600;">Loading…</p>`;
+
+    sheetBackdrop.classList.remove("hidden");
+    detailSheet.classList.remove("hidden");
+
+    let logs = [];
+
+    try{
+      const { data, error } = await supabase
+        .from("clothes_status_logs")
+        .select("*")
+        .eq("user_id", currentUser.id)
+        .eq("clothes_id", id)
+        .order("changed_at", { ascending:false });
+
+      if(error) throw error;
+
+      logs = data || [];
+    }catch(err){
+      console.error("Failed to load logs:", err);
+    }
+
+    renderDetailSheet(item, logs);
+  }
+
+  function renderDetailSheet(item, logs){
+    const imgs = (item.clothes_images || []).slice().sort((a,b) => (a.sort_order || 0) - (b.sort_order || 0));
+    const isMissing = item.current_status === "missing";
+    const isArchived = item.current_status === "archived";
+
+    let statsHTML = `
+      <div class="stat-box">
+        <div class="v">${item.wear_count || 0}</div>
+        <div class="l">TIMES WORN</div>
+      </div>
+
+      <div class="stat-box">
+        <div class="v">${item.last_worn_at ? relativeDay(item.last_worn_at) : "—"}</div>
+        <div class="l">LAST WORN</div>
+      </div>
+    `;
+
+    if(isMissing){
+      statsHTML += `
+        <div class="stat-box">
+          <div class="v">${missingDays(item.missing_since)}d</div>
+          <div class="l">MISSING</div>
+        </div>
+      `;
+    }
+
+    if(item.current_status === "in_wash"){
+      statsHTML += `
+        <div class="stat-box">
+          <div class="v">${washDaysLeft(item.next_status_at)}d</div>
+          <div class="l">LEFT IN WASH</div>
+        </div>
+      `;
+    }
+
+    let actionsHTML = `<div class="action-grid">`;
+
+    if(item.current_status !== "wearing"){
+      actionsHTML += `<button class="action-btn primary" data-action="wear">👕 Mark Wearing</button>`;
+    }
+
+    if(item.current_status !== "in_wardrobe" && !isMissing){
+      actionsHTML += `<button class="action-btn" data-action="wardrobe">🧺 In Wardrobe</button>`;
+    }
+
+    if(isMissing){
+      actionsHTML += `<button class="action-btn primary" data-action="found">✅ Mark Found</button>`;
+    }else if(!isArchived){
+      actionsHTML += `<button class="action-btn" data-action="missing">❓ Mark Missing</button>`;
+    }
+
+    if(!isArchived){
+      actionsHTML += `<button class="action-btn" data-action="archive">📦 Archive</button>`;
+    }
+
+    actionsHTML += `<button class="action-btn danger" data-action="delete">🗑️ Delete</button>`;
+    actionsHTML += `</div>`;
+
+    const timelineHTML = logs.length === 0
+      ? `<p style="color:var(--brown-soft);font-weight:600;font-size:13px;">No history yet.</p>`
+      : `
+        <div class="timeline">
+          ${logs.map(l => `
+            <div class="timeline-item">
+              <div class="t-dot"></div>
+              <div>
+                <div class="t-text">
+                  ${l.from_status ? STATUS_LABEL[l.from_status] : "Created"} → ${STATUS_LABEL[l.to_status]}
+                </div>
+                <div class="t-time">
+                  ${fmtDateTime(l.changed_at)}${l.note ? " · " + escapeHtml(l.note) : ""}
+                </div>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+
+    const photosHTML = imgs.length > 0
+      ? imgs.map(im => {
+          const src = getImageSrc(im);
+          return src
+            ? `<img src="${escapeHtml(src)}" alt="${escapeHtml(item.name)}" loading="lazy" />`
+            : "";
+        }).join("")
+      : `<div class="placeholder" style="width:120px;height:120px;display:flex;align-items:center;justify-content:center;background:var(--card);border-radius:16px;font-size:32px;">🧦</div>`;
+
+    sheetContent.innerHTML = `
+      <div class="photo-carousel">
+        ${photosHTML}
+      </div>
+
+      <div class="sheet-title-row">
+        <h2>${escapeHtml(item.name)}</h2>
+        <span class="badge ${item.current_status}">${STATUS_LABEL[item.current_status] || "Unknown"}</span>
+      </div>
+
+      <div class="sheet-stats">${statsHTML}</div>
+
+      ${actionsHTML}
+
+      <div class="section-label">Status history</div>
+      ${timelineHTML}
+    `;
+
+    sheetContent.querySelectorAll(".action-btn").forEach(btn => {
+      btn.addEventListener("click", () => handleDetailAction(item.id, btn.dataset.action));
+    });
+  }
+
+  async function handleDetailAction(id, action){
+    if(action === "delete"){
+      const confirmed = confirm("Delete this item permanently? This can't be undone.");
+      if(!confirmed) return;
+    }
+
+    showLoading("Updating…");
+
+    try{
+      if(action === "wear"){
+        const { error } = await supabase.rpc("mark_clothes_wearing", {
+          p_clothes_ids:[id]
+        });
+
+        if(error) throw error;
+
+        showToast("Marked as wearing 👕");
+      }
+
+      else if(action === "wardrobe"){
+        const { error } = await supabase
+          .from("clothes")
+          .update({
+            current_status:"in_wardrobe",
+            missing_since:null,
+            next_status_at:null
+          })
+          .eq("id", id)
+          .eq("user_id", currentUser.id);
+
+        if(error) throw error;
+
+        showToast("Back in the wardrobe 🧺");
+      }
+
+      else if(action === "missing"){
+        const { error } = await supabase.rpc("mark_clothes_missing", {
+          p_clothes_id:id
+        });
+
+        if(error) throw error;
+
+        showToast("Marked as missing 🔎");
+      }
+
+      else if(action === "found"){
+        const { error } = await supabase.rpc("mark_clothes_found", {
+          p_clothes_id:id
+        });
+
+        if(error) throw error;
+
+        showToast("Welcome back! 🎉");
+      }
+
+      else if(action === "archive"){
+        const { error } = await supabase.rpc("archive_clothes", {
+          p_clothes_id:id
+        });
+
+        if(error) throw error;
+
+        showToast("Archived 📦");
+      }
+
+      else if(action === "delete"){
+        const { error } = await supabase
+          .from("clothes")
+          .delete()
+          .eq("id", id)
+          .eq("user_id", currentUser.id);
+
+        if(error) throw error;
+
+        showToast("Deleted");
+      }
+
+      closeSheet();
+      await loadClothes();
+    }catch(err){
+      console.error(err);
+      showToast(err.message || "Something went wrong. Try again.", true);
+    }finally{
+      hideLoading();
+    }
+  }
+
+  // ============================================================
+  // LIFECYCLE
+  // ============================================================
+  document.addEventListener("visibilitychange", () => {
+    if(document.visibilityState === "visible" && currentUser){
+      refreshAll();
+    }
+  });
+
+
+  // ============================================================
+  // UI / UX ENHANCEMENTS (display and interaction guidance only)
+  // ============================================================
+  const searchClearBtn = $("#searchClearBtn");
+  const collectionHint = $("#collectionHint");
+
+  function updateFilterAccessibility(){
+    $all(".chip").forEach(chip => {
+      chip.setAttribute("aria-pressed", String(chip.classList.contains("active")));
+    });
+  }
+
+  function updateSelectionGuidance(){
+    const toggle = $("#wearToggleBtn");
+    toggle.setAttribute("aria-pressed", String(wearMode));
+    toggle.textContent = wearMode ? "Cancel selection" : "Select to wear";
+    collectionHint.textContent = wearMode
+      ? "Tap one or more items, then use the button below"
+      : "Tap an item to view details";
+  }
+
+  searchClearBtn.addEventListener("click", () => {
+    $("#searchInput").value = "";
+    searchTerm = "";
+    searchClearBtn.classList.add("hidden");
+    renderGrid();
+    $("#searchInput").focus();
+  });
+
+  $("#searchInput").addEventListener("input", (e) => {
+    searchClearBtn.classList.toggle("hidden", !e.target.value);
+  });
+
+  $("#filterRow").addEventListener("click", () => {
+    requestAnimationFrame(updateFilterAccessibility);
+  });
+
+  $("#wearToggleBtn").addEventListener("click", () => {
+    requestAnimationFrame(updateSelectionGuidance);
+  });
+
+  $("#addCloseBtn").addEventListener("click", () => {
+    $("#fabAdd").focus();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if(event.key !== "Escape") return;
+    if(!addOverlay.classList.contains("hidden")){
+      addOverlay.classList.add("hidden");
+      $("#fabAdd").focus();
+      return;
+    }
+    if(!detailSheet.classList.contains("hidden")){
+      closeSheet();
+    }
+  });
+
+  updateFilterAccessibility();
+  updateSelectionGuidance();
+
+  async function boot(){
+    showLoading("Waking up your closet…");
+
+    try{
+      const hasSession = await initAuth();
+
+      if(hasSession){
+        await refreshAll();
+      }else{
+        renderSummary();
+        renderGrid();
+      }
+    }catch(err){
+      console.error(err);
+      showToast("App failed to start. Check Supabase config.", true);
+      showLogin();
+    }finally{
+      hideLoading();
+    }
+  }
+
+  boot();
+
+})();
+</script>
+</body>
+</html>
